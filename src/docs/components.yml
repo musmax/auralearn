@@ -1,0 +1,3287 @@
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        username:
+          type: string
+        phoneNumber:
+          type: string
+        profileImage:
+          type: string
+        languages:
+          $ref: '#/components/schemas/LanguageList'
+        countryId:
+          type: number
+        about:
+          type: string
+        title:
+          type: string
+      example:
+        id: 5ebac534954b54139806c112
+        email: admin@example.com
+        firstName: John
+        lastName: Doe
+        username: johndoe
+        phoneNumber: '12345678'
+        profileImage: http://profileimage.jpg
+        language: English
+        countryId: 234
+        languageId: 1
+        about: I am a software developer
+        title: Software Developer
+
+    UserUpdateBody:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        username:
+          type: string
+        phoneNumber:
+          type: string
+        profileImage:
+          type: string
+        languageIds:
+          type: array
+          items:
+            type: number
+        countryId:
+          type: number
+        about:
+          type: string
+        title:
+          type: string
+      example:
+        firstName: John
+        lastName: Doe
+        username: johndoe
+        phoneNumber: '12345678'
+        profileImage: http://profileimage.jpg
+        languageIds: [1, 2]
+        countryId: 234
+        about: I am a software developer
+        title: Software Developer
+        sex: male
+
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
+        expires:
+          type: string
+          format: date-time
+      example:
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1ZWJhYzUzNDk1NGI1NDEzOTgwNmMxMTIiLCJpYXQiOjE1ODkyOTg0ODQsImV4cCI6MTU4OTMwMDI4NH0.m1U63blB0MLej_WfB7yC2FTMnCziif9X8yzwDEfJXAg
+        expires: 2020-05-12T16:18:04.793Z
+
+    Currency:
+      type: object
+      properties:
+        code:
+          type: string
+        prefix:
+          type: string
+        suffix:
+          type: string
+        baseCurrencyRate:
+          type: number
+      example:
+        code: NGN
+        prefix: ₦
+        suffix: NGN
+        baseCurrencyRate: 1
+
+    Notification:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        isRead:
+          type: string
+        type:
+          type: string
+      example:
+        title: Course Purchase
+        content: You  have successfully purchased a course. Please check your dashboard for more information.
+        isRead: false
+        type: message
+
+    SubmitCourseMaterials:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        isRead:
+          type: string
+        type:
+          type: string
+      example:
+        courseId: 1
+        courseMaterialId: 1
+
+    Subscription:
+      type: object
+      properties:
+        expirationDate:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+        amount:
+          type: number
+        reference:
+          type: string
+        transactionId:
+          type: string
+        status:
+          type: string
+        paymentMethod:
+          type: string
+        studentId:
+          type: number
+        courseId:
+          type: number
+        createdBy:
+          type: number
+      example:
+        expirationDate: 2020-05-12T16:18:04.793Z
+        isActive: true
+        amount: 100
+        reference: '123456'
+        transactionId: '123456'
+        status: 'success'
+        paymentMethod: 'card'
+        studentId: 1
+        courseId: 1
+        createdBy: 1
+
+    SubscriptionList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Subscription'
+    SubscriptionPlanList:
+      type: array
+      items:
+        $ref: '#/components/schemas/SubscriptionPlan'
+    CurrencyList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Currency'
+
+    Variable:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      example:
+        id: 2343953
+        name: username
+
+    MessageTemplate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        emailSubject:
+          type: string
+        emailBody:
+          type: string
+        smsSubject:
+          type: string
+        smsBody:
+          type: string
+      example:
+        description: Welcome email to new users
+        emailSubject: Welcome to the platform
+        emailBody: Hello {{firstName}}, welcome to the platform
+        smsSubject: Welcome to the platform because joy is blackly.
+        smsBody: Hello {{firstName}}, welcome to the platform
+
+    Role:
+      type: object
+      properties:
+        title:
+          type: string
+          required: true
+        description:
+          type: string
+          required: true
+        permissions:
+          type: array
+          items:
+            type: integer
+            required: true
+      example:
+        title: Admin
+        description: All admin
+        permissions: [1, 2, 3]
+
+    Permission:
+      type: object
+      properties:
+        name:
+          type: string
+          required: true
+        value:
+          type: string
+          required: true
+        groupName:
+          type: string
+          required: true
+        description:
+          type: string
+          required: true
+      example:
+        name: Manage Users
+        value: users.manage
+        groupName: Users Permission
+        description: Permission to create, delete and modify users
+
+    Country:
+      type: object
+      properties:
+        name:
+          type: string
+          required: true
+        code:
+          type: string
+          required: true
+      example:
+        name: Nigeria
+        code: NG
+
+    LiveclassConfig:
+      type: object
+      properties:
+        startDate:
+          type: string
+        endDate:
+          type: string
+        enrollmentDeadline:
+          type: string
+        maxClassSize:
+          type: string
+      example:
+        startDate: 2024-02-01 11:25:42
+        endDate: 2024-02-20 11:25:42
+        enrollmentDeadline: 2024-01-25 11:25:42
+        maxClassSize: 1000
+
+    Progress:
+      type: object
+      properties:
+        currentItemId:
+          type: string
+          required: true
+      example:
+        currentItemId: 1
+    CountryList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Country'
+
+    ForumPost:
+      type: object
+      properties:
+        forumId:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+      example:
+        forumId: 1
+        title: javascript with carelessness
+        url: https://google.com/image1
+        content: lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum.
+
+    EditForumPost:
+      type: object
+      properties:
+        forumId:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+      example:
+        title: object props
+        content: lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum.
+
+    EditForum:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+      example:
+        title: object props
+        url: https://google.com/image2
+        description: lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum.
+
+    ForumComment:
+      type: object
+      properties:
+        forumId:
+          type: integer
+        comment:
+          type: string
+      example:
+        forumId: 1
+        comment: taiwo my lover
+
+    PostComment:
+      type: object
+      properties:
+        forumId:
+          type: integer
+        postId:
+          type: integer
+        comment:
+          type: string
+      example:
+        forumId: 1
+        postId: 1
+        comment: taiwo my lover
+
+    ConfigureForum:
+      type: object
+      properties:
+        forumId:
+          type: integer
+        postId:
+          type: integer
+        comment:
+          type: string
+      example:
+        allowComment: true
+        allowPost: true
+
+    Curriculum:
+      type: object
+      properties:
+        overview:
+          type: string
+        courseId:
+          type: integer
+      example:
+        title: AUTISM CURRICULUM
+        overview: Autism is a developmental disorder that affects the way a person communicates and interacts with others.
+
+    StartStudying:
+      type: object
+      properties:
+        startTime:
+          type: date
+        courseId:
+          type: integer
+      example:
+        startTime: 2024-03-04 03:18:23
+        courseId: 1
+
+    EndStudying:
+      type: object
+      properties:
+        startTime:
+          type: date
+        courseId:
+          type: integer
+      example:
+        endTime: 2024-03-04 03:18:23
+        courseId: 1
+
+    CurriculumSection:
+      type: object
+      properties:
+        title:
+          type: string
+        order:
+          type: integer
+        curriculumId:
+          type: integer
+        isPublished:
+          type: boolean
+        attachment:
+          type: object
+          properties:
+            mediaId:
+              type: integer
+            isDownloadable:
+              type: boolean
+      example:
+        title: Programming Fundamentals
+        order: 1
+        curriculumId: 1
+        attachments:
+          - title: Introduction to Autism
+            description: This is the introduction to autism.
+            url: https://www.example.com/introduction-to-autism
+          - title: Causes of Autism
+            description: This is the causes of autism.
+            url: https://www.example.com/causes-of-autism
+        objectiveIds: [1, 2]
+
+    CurriculumSectionUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        order:
+          type: integer
+        curriculumId:
+          type: integer
+        isPublished:
+          type: boolean
+        attachment:
+          type: object
+          properties:
+            mediaId:
+              type: integer
+            isDownloadable:
+              type: boolean
+      example:
+        title: Programming Fundamentals
+        order: 1
+        isPublished: true
+
+    CurriculumSectionItems:
+      type: object
+      properties:
+        curriculumSectionId:
+          type: integer
+        isFree:
+          type: boolean
+        isPublish:
+          type: boolean
+        title:
+          type: string
+        order:
+          type: number
+        type:
+          type: string
+        url:
+          type: string
+        additionalMaterial:
+          type: array
+          items:
+            type: object
+            properties:
+              mediaId:
+                type: integer
+              section_item_id:
+                type: integer
+      example:
+        curriculumSectionId: 1
+        title: Variables and Data Types
+        order: 1
+        type: lecture
+        articleBody: This is sample of article
+        isFree: true
+        url: https://www.example.com/lecture1
+        additionalMaterials: [1, 2]
+        itemObjectives:
+          title: Spelling Pronunciation
+
+    CurriculumSectionItemsItem:
+      type: object
+      properties:
+        curriculumSectionId:
+          type: integer
+        isFree:
+          type: boolean
+        isPublish:
+          type: boolean
+        title:
+          type: string
+        order:
+          type: number
+        item:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              title:
+                type: string
+              description:
+                type: string
+              isFree:
+                type: boolean
+              url:
+                type: string
+      example:
+        curriculumSectionId: 1
+        items:
+          - type: lecture
+            title: Variables and Data Types
+            order: 1
+            description: Learn about variables and basic data types in programming.
+            url: https://www.example.com/lecture1
+            isFree: true
+            additionalMaterial:
+              - title: Additional Material 1
+                description: This is the additional material 1.
+                url: https://www.example.com/additional-material-1
+              - title: Additional Material 2
+                description: This is the additional material 2.
+                url: https://www.example.com/additional-material-2
+            objectiveIds: [1, 2]
+          - type: lecture
+            title: Variables and Data Types
+            order: 2
+            description: Learn about variables and basic data types in programming.
+            url: https://www.example.com/lecture1
+            isFree: true
+            additionalMaterial:
+              - title: Additional Material 1
+                description: This is the additional material 1.
+                url: https://www.example.com/additional-material-1
+              - title: Additional Material 2
+                description: This is the additional material 2.
+                url: https://www.example.com/additional-material-2
+            objectiveIds: [1, 2]
+
+    CurriculumSectionItemsUpdate:
+      type: object
+      properties:
+        curriculumSectionId:
+          type: integer
+        isFree:
+          type: boolean
+        isPublish:
+          type: boolean
+        title:
+          type: string
+        order:
+          type: number
+        item:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              title:
+                type: string
+              description:
+                type: string
+              isFree:
+                type: boolean
+              url:
+                type: string
+      example:
+        type: lecture
+        isFree: true
+        title: item1
+        articleBody: sample of article body
+        description: lorem ipsum
+        url: https://www.example.com/lecture1
+        order: 3
+        itemObjectives:
+          title: Beat by Donjazzy
+
+    SubscriptionPlans:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        duration:
+          type: number
+        features:
+          type: string
+        planServices:
+          type: object
+          properties:
+            totalLiveClasses:
+              type: number
+            unlimitedAccess:
+              type: boolean
+      example:
+        name: Basic
+        description: Basic subscription plan
+        price: 1000
+        duration: 30
+        currencyId: 1
+        trialAvailable: false
+        trialDays: 10
+        appliedTo: educator
+        planFeatures:
+          - serviceType: liveclass
+            quantity: 30
+            unit: NA
+          - serviceType: allowedUser
+            quantity: 100
+            unit: NA
+
+    UpdateSubscriptionPlans:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        duration:
+          type: number
+        trialAvailable: false
+        trialDays: 10
+        features:
+          type: string
+        planServices:
+          type: object
+          properties:
+            totalLiveClasses:
+              type: number
+            unlimitedAccess:
+              type: boolean
+      example:
+        name: Basic
+        description: Basic subscription plan
+        price: 1000
+        duration: 30
+        isPopular: true
+        appliedTo: educator
+
+    SubscriptionPlansList:
+      type: array
+      items:
+        $ref: '#/components/schemas/SubscriptionPlans'
+
+    Blog:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        url:
+          type: string
+
+      example:
+        title: Entwuit  Blog Post One
+        content: This is a sample blog post. It includes some text and an image.
+        url: https:google.com/blog/post-one
+
+    UpdateBlog:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        url:
+          type: string
+
+      example:
+        title: Public Announcement
+        content: We have officially take over the world oooo.
+
+    BlogList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Blog'
+    Comment:
+      type: object
+      properties:
+        blogId:
+          type: number
+        comment:
+          type: string
+
+      example:
+        blogId: 1
+        comment: This is a sample blog post. It includes some text and an image.
+
+    UpdateComment:
+      type: object
+      properties:
+        blogId:
+          type: number
+        comment:
+          type: string
+
+      example:
+        comment: We have officially take over the world oooo.
+
+    CommentList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Comment'
+    Reaction:
+      type: object
+      properties:
+        blogId:
+          type: number
+        reaction:
+          type: boolean
+
+      example:
+        blogId: 1
+        reaction: true
+
+    ConfigureComment:
+      type: object
+      properties:
+        blogId:
+          type: number
+        allowComment:
+          type: boolean
+
+      example:
+        blogId: 1
+        allowComment: true
+
+    SharingConfig:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        serviceType:
+          type: string
+        amountType:
+          type: string
+        amount:
+          type: number
+        applicableCartAmount:
+          type: number
+      example:
+        title: Educator Course Share Bonus
+        description: Earn extra points when you share your course with others.
+        serviceType: course-purchase
+        amountType: flat-rate
+        amount: 5000
+        applicableCartAmount: 20000000
+
+    SharingConfigList:
+      type: array
+      items:
+        $ref: '#/components/schemas/SharingConfig'
+
+    CourseMaterial:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        courseId:
+          type: number
+        type:
+          type: string
+      example:
+        title: GMAT Prep Course
+        description: GMAT Prep Course
+        url: http://file.pdf
+        courseId: 1
+        type: pdf
+
+    CourseMaterialList:
+      type: array
+      items:
+        $ref: '#/components/schemas/CourseMaterial'
+
+    wallet:
+      type: object
+      properties:
+        walletId:
+          type: number
+        description:
+          type: string
+        amount:
+          type: number
+      example:
+        receiverUsername: admin
+        amount: 500
+        description: I save into my wallet.
+
+    walletList:
+      type: array
+      items:
+        $ref: '#/components/schemas/wallet'
+
+    reedemPayout:
+      type: array
+      items:
+        $ref: '#/components/schemas/wallet'
+
+    walletTransfer:
+      type: object
+      properties:
+        walletId:
+          type: number
+        description:
+          type: string
+        amount:
+          type: number
+      example:
+        # senderUsername: admin
+        receiverUsername: admin
+        amount: 200
+        description: I make transfer from wallet
+
+    systemPromoConfig:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        courseId:
+          type: number
+        type:
+          type: string
+      example:
+        amountToBePaid: 1000
+        requiredTransactionAmount: 10000
+
+    systemPromoConfigList:
+      type: array
+      items:
+        $ref: '#/components/schemas/systemPromoConfig'
+
+    coursePromoConfig:
+      type: object
+      properties:
+        courseRefferalLink:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        courseId:
+          type: number
+        amountToBePaid:
+          type: number
+      example:
+        amountToBePaid: 100
+        username: musaojo
+        startDate: 2023-11-24 16:11:43
+        endDate: 2023-12-24 16:11:43
+        courseId: 1
+
+    coursePromoConfigList:
+      type: array
+      items:
+        $ref: '#/components/schemas/coursePromoConfig'
+
+    Language:
+      type: object
+      properties:
+        name:
+          type: string
+          required: true
+      example:
+        name: English
+    Module:
+      type: object
+      properties:
+        curriculumSectionId:
+          type: string
+          required: true
+      example:
+        curriculumSectionId: 1
+
+    Upload:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            url:
+              type: string
+      example:
+        success: true
+        message: File uploaded successfully
+        data:
+          url: http://image.jpg
+
+    Timetable:
+      type: array
+      items:
+        type: object
+        properties:
+          dayOfWeek:
+            type: string
+          slots:
+            type: array
+            items:
+              type: object
+              properties:
+                startTime:
+                  type: string
+                endTime:
+                  type: string
+                courseId:
+                  type: number
+              example:
+                - startTime: '08:00'
+                  endTime: '10:00'
+                  courseId: 1
+                - startTime: '11:00'
+                  endTime: '13:00'
+                  courseId: 2
+      example:
+        - dayOfWeek: 'monday'
+          slots:
+            - startTime: '08:00'
+              endTime: '10:00'
+              courseId: 1
+            - startTime: '11:00'
+              endTime: '13:00'
+              courseId: 2
+        - dayOfWeek: 'tuesday'
+          slots:
+            - startTime: '08:00'
+              endTime: '10:00'
+              courseId: 1
+            - startTime: '11:00'
+              endTime: '13:00'
+              courseId: 2
+    UpdateTimetable:
+      type: array
+      items:
+        type: object
+        properties:
+          dayOfWeek:
+            type: string
+          slots:
+            type: array
+            items:
+              type: object
+              properties:
+                startTime:
+                  type: string
+                endTime:
+                  type: string
+                courseId:
+                  type: number
+              example:
+                - startTime: '08:00'
+                  endTime: '10:00'
+                  courseId: 1
+                - startTime: '11:00'
+                  endTime: '13:00'
+                  courseId: 2
+      example:
+        dayOfWeek: 'monday'
+        startTime: '08:00'
+        endTime: '10:00'
+
+    TimetableList:
+      type: array
+      items:
+        $ref: '#/components/schemas/TimeTable'
+
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        subtitle:
+          type: string
+        image:
+          type: string
+        video:
+          type: string
+        enrolmentDeadline:
+          type: date
+        isPaid:
+          type: boolean
+        languageId:
+          type: number
+        institutionId:
+          type: number
+        categoryId:
+          type: number
+        status:
+          type: string
+          enum: [draft, published, inReview, rejected]
+        cost:
+          type: number
+        prerequisites:
+          type: string
+        objectives:
+          type: array
+          items:
+            type: string
+        targetAudiences:
+          type: string
+      example:
+        title: Advanced Mathematics for Engineers
+        description: This course dives deep into complex mathematical concepts tailored for engineers.
+        subtitle: Learn complex mathematical concepts
+        image: https://example.com/images/advanced_mathematics.jpg
+        video: https://example.com/images/advanced_mathematics.mp4
+        isPaid: true
+        languageId: 1
+        currencyId: 1
+        categoryIds: [1, 2]
+        cost: 100
+        studyHour: 4
+        studyMinutes: 30
+        welcomeMessage: Welcome to the course on Advanced Mathematics for Engineers. Your journey to world of complex mathematical theories begins now.
+        farewellMessage: Thank you for learning this course with me. You are now a true champ!!
+        isLiveClassAvailable: false
+        isAvailableForSuscription: true
+        sellMode: general-market
+        prerequisites: Basic Mathematics
+        objectives:
+          - Understand complex mathematical theories
+          - Apply mathematical concepts in engineering problems
+        targetAudiences: Engineering students
+    UpdateCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        subtitle:
+          type: string
+        image:
+          type: string
+        video:
+          type: string
+        enrollmentDeadline:
+          type: date
+        isPaid:
+          type: boolean
+        languageId:
+          type: number
+        institutionId:
+          type: number
+        categoryId:
+          type: number
+        status:
+          type: string
+          enum: [draft, published, inReview, rejected]
+        cost:
+          type: number
+        prerequisites:
+          type: string
+        objectives:
+          type: array
+          items:
+            type: string
+        targetAudiences:
+          type: string
+      example:
+        title: Advanced Mathematics for Engineers
+        description: This course dives deep into complex mathematical concepts tailored for engineers.
+        subtitle: Learn complex mathematical concepts
+        image: https://example.com/images/advanced_mathematics.jpg
+        video: https://example.com/images/advanced_mathematics.mp4
+        languageId: 1
+        studyHour: 1
+        studyMinutes: 50
+        institutionId: 1
+        isSequential: false
+        currencyId: 1
+        cost: 100
+        isAvailableForSuscription: true
+        sellMode: general-market
+        welcomeMessage: Welcome to the course on Advanced Mathematics for Engineers. Your journey to world of complex mathematical theories begins now.
+        farewellMessage: Thank you for learning this course with me. You are now a true champ!!
+        prerequisites: Basic Mathematics
+        objectives:
+          - Understand complex mathematical theories
+          - Apply mathematical concepts in engineering problems
+        targetAudiences: Engineering students
+
+    PublishCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        courseId: 1
+        status: published
+
+    PublishCourseMaterial:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        courseId: 1
+        materialId: 1
+        status: published
+
+    hackathon:
+      type: object
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        hackathonImage:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        applicationDeadline:
+          type: string
+          format: date-time
+        hackathonTasks:
+          type: array
+          items:
+            type: string
+        hackathonInstruction:
+          type: array
+          items:
+            type: string
+        hackathonPrize:
+          type: object
+          properties:
+            prize_currency:
+              type: number
+            prize_object_array:
+              type: array
+              items:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  amount:
+                    type: number
+                  description:
+                    type: string
+                  image:
+                    type: string
+        hackathonStages:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+      example:
+        courseId: 1
+        currencyId: 1
+        title: Build for Business Hackathon.
+        description: This hackathon is designed to bridge the gap between developers and the local community, providing a platform for beginners especially to learn to collaborate with real clients and understand customer needs. Participants will go through the entire process of client interaction, requirement gathering, design, development, and deployment, ensuring a holistic learning experience.
+        hackathonImage: https://www.hackathon.com/images/hackathon.jpg
+        startDate: 2024-05-27T16:28:05Z
+        endDate: 2024-05-27T16:28:05Z
+        applicationDeadline: 2024-05-27T16:28:05Z
+        applicationLimit: 0
+        hackathonInstruction:
+          - Instruction 1
+          - Instruction 2
+          - Instruction 3
+        judgeInvitation:
+          graceDay: 5
+          judgesData:
+            - email: educator@example.com
+              isTeamLead: false
+            - email: musaakandeojo@gmail.com
+              isTeamLead: true
+        hackathonStages:
+          - title: Stage 1
+            description: Stage 1 Description
+            order: 1
+            stagePassMark: 50
+            gradingStarts: 2024-05-10T16:28:05Z
+            gradingEnds: 2024-05-10T18:28:05Z
+            hackathonStageTasks:
+              - {task: 'task1'}
+              - {task: 'task1'}
+              - {task: 'task1'}
+            stage_prizes:
+              - title: Prize 1
+                amount: 3000
+                description: Prize 1 Description
+                avatar: https://www.hackathon.com/images/prize1.jpg
+              - title: Prize 2
+                amount: 1000
+                description: Prize 2 Description
+                avatar: https://www.hackathon.com/images/prize2.jpg
+            stageGradingCriteria:
+              - title: content
+                assignedScore: 70
+              - title: voting
+                assignedScore: 30
+            stage_election:
+              electionObject:
+                title: stage1 election
+                description: stage election description
+                electionStarts: 2024-05-10T16:28:05Z
+                electionEnds:   2024-05-20T16:28:05Z
+                allowPublicVoting: true
+              electionVotingPoint:
+                - voterType: subscriber
+                  point: 10
+                - voterType: course-buyer
+                  point: 5
+                - voterType: ordinary-user
+                  point: 10
+          - title: Stage 2
+            description: Stage 2 Description
+            order: 2
+            stagePassMark: 50
+            gradingStarts: 2024-05-10T16:28:05Z
+            gradingEnds: 2024-05-27T16:28:05Z
+            hackathonStageTasks:
+              - {task: 'task1'}
+              - {task: 'task2'}
+              - {task: 'task3'}
+            stage_prizes:
+              - title: Prize 1
+                amount: 3000
+                description: Prize 1 Description
+                avatar: https://www.hackathon.com/images/prize1.jpg
+              - title: Prize 2
+                amount: 1000
+                description: Prize 2 Description
+                avatar: https://www.hackathon.com/images/prize2.jpg
+            stageGradingCriteria:
+              - title: content
+                assignedScore: 70
+              - title: voting
+                assignedScore: 30
+            stage_election:
+              electionObject:
+                title: stage2 election
+                description: stage election description
+                electionStarts: 2024-05-10T16:28:05Z
+                electionEnds:   2024-05-20T16:28:05Z
+                allowPublicVoting: true
+              electionVotingPoint:
+                - voterType: subscriber
+                  point: 10
+                - voterType: course-buyer
+                  point: 5
+                - voterType: ordinary-user
+                  point: 10
+
+    Updatehackathon:
+      type: object
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        hackathonImage:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        applicationDeadline:
+          type: string
+          format: date-time
+        hackathonTasks:
+          type: array
+          items:
+            type: string
+        hackathonInstruction:
+          type: array
+          items:
+            type: string
+        hackathonPrize:
+          type: object
+          properties:
+            prize_currency:
+              type: number
+            prize_object_array:
+              type: array
+              items:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  amount:
+                    type: number
+                  description:
+                    type: string
+                  image:
+                    type: string
+
+        hackathonStages:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+              stageId:
+                type: integer
+              order:
+                type: integer
+              gradingStarts:
+                type: string
+                format: date-time
+              gradingEnds:
+                type: string
+                format: date-time
+              hackathonStageTasks:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    task:
+                      type: string
+              stage_prizes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    prizeId:
+                      type: integer
+                    title:
+                      type: string
+                    amount:
+                      type: number
+                    description:
+                      type: string
+                    avatar:
+                      type: string
+              stageGradingCriteria:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    criteriaId:
+                      type: integer
+                    title:
+                      type: string
+                    assignedScore:
+                      type: integer
+              stage_election:
+                type: object
+                properties:
+                  electionObject:
+                    type: object
+                    properties:
+                      electionId:
+                        type: integer
+                      title:
+                        type: string
+                      description:
+                        type: string
+                      electionStarts:
+                        type: string
+                        format: date-time
+                      electionEnds:
+                        type: string
+                        format: date-time
+                      allowPublicVoting:
+                        type: boolean
+                  electionVotingPoint:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        pointId:
+                          type: integer
+                        voterType:
+                          type: string
+                          enum: ['subscriber', 'course-buyer', 'ordinary-user']
+                        point:
+                          type: integer
+      example:
+        hackathonId: 1
+        courseId: 1
+        currencyId: 1
+        title: "Build for Business Hackathon"
+        description: "This hackathon is designed to bridge the gap between developers and the local community, providing a platform for beginners to learn and collaborate with real clients."
+        hackathonImage: "https://www.hackathon.com/images/hackathon.jpg"
+        startDate: "2024-05-27T16:28:05Z"
+        endDate: "2024-05-27T16:28:05Z"
+        applicationDeadline: "2024-05-27T16:28:05Z"
+        applicationLimit: 0
+        hackathonInstruction:
+          - "Instruction 1"
+          - "Instruction 2"
+          - "Instruction 3"
+        judgeInvitation:
+          graceDay: 5
+          judgesData:
+            - email: "example@gmail.com"
+              isTeamLead: false
+              invitationId: 1
+            - email: "musaakandeojo@gmail.com"
+              invitationId: 2
+        hackathonStages:
+          - stageId: 1
+            title: "Stage 1"
+            description: "Stage 1 Description"
+            order: 1
+            stagePassMark: 50
+            gradingStarts: "2024-05-10T16:28:05Z"
+            gradingEnds: "2024-05-10T18:28:05Z"
+            hackathonStageTasks:
+              - task: task 1
+              - task: task 2
+            stage_prizes:
+              - prizeId: 1
+                title: "Prize 1"
+                amount: 3000
+                description: "Prize 1 Description"
+                avatar: "https://www.hackathon.com/images/prize1.jpg"
+              - prizeId: 2
+                title: "Prize 2"
+                amount: 1000
+                description: "Prize 2 Description"
+                avatar: "https://www.hackathon.com/images/prize2.jpg"
+            stageGradingCriteria:
+              - criteriaId: 1
+                title: "content"
+                assignedScore: 70
+              - criteriaId: 2
+                title: "voting"
+                assignedScore: 30
+            stage_election:
+              electionObject:
+                electionId: 1
+                title: "stage1 election"
+                description: "stage election description"
+                electionStarts: "2024-05-10T16:28:05Z"
+                electionEnds: "2024-05-20T16:28:05Z"
+                allowPublicVoting: true
+              electionVotingPoint:
+                - pointId: 1
+                  voterType: "subscriber"
+                  point: 10
+                - pointId: 2
+                  voterType: "course-buyer"
+                  point: 5
+                - pointId: 3
+                  voterType: "ordinary-user"
+                  point: 1
+          - stageId: 2
+            title: "Stage 2"
+            description: "Stage 2 Description"
+            order: 2
+            stagePassMark: 50
+            gradingStarts: "2024-05-10T16:28:05Z"
+            gradingEnds: "2024-05-27T16:28:05Z"
+            hackathonStageTasks:
+              - task: task 3
+              - task: task 4
+            stage_prizes:
+              - prizeId: 3
+                title: "Prize 3"
+                amount: 3000
+                description: "Prize 3 Description"
+                avatar: "https://www.hackathon.com/images/prize3.jpg"
+              - prizeId: 4
+                title: "Prize 4"
+                amount: 1000
+                description: "Prize 4 Description"
+                avatar: "https://www.hackathon.com/images/prize4.jpg"
+            stageGradingCriteria:
+              - criteriaId: 3
+                title: "content"
+                assignedScore: 70
+              - criteriaId: 4
+                title: "voting"
+                assignedScore: 30
+            stage_election:
+              electionObject:
+                electionId: 2
+                title: "stage2 election"
+                description: "stage election description"
+                electionStarts: "2024-05-10T16:28:05Z"
+                electionEnds: "2024-05-20T16:28:05Z"
+                allowPublicVoting: true
+              electionVotingPoint:
+                - pointId: 4
+                  voterType: "subscriber"
+                  point: 10
+                - pointId: 5
+                  voterType: "course-buyer"
+                  point: 5
+                - pointId: 6
+                  voterType: "ordinary-user"
+                  point: 1
+
+
+    hackathonAction:
+      type: object
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        hackathonImage:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        applicationDeadline:
+          type: string
+          format: date-time
+        hackathonTasks:
+          type: array
+          items:
+            type: string
+        hackathonInstruction:
+          type: array
+          items:
+            type: string
+        hackathonPrize:
+          type: object
+          properties:
+            prize_currency:
+              type: number
+            prize_object_array:
+              type: array
+              items:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  amount:
+                    type: number
+                  description:
+                    type: string
+                  image:
+                    type: string
+        hackathonStages:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+      example:
+        hackathonId: 1
+        status: published
+
+    hackathonApplication:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        coursePaymentReference:
+          type: string
+        subscriptionPaymentReference:
+          type: string
+      example:
+        hackathonId: 1
+
+    hackathonElection:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        electionObject:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            electionStarts:
+              type: string
+              format: date-time
+            electionEnds:
+              type: string
+              format: date-time
+            allowedMultipleVoting:
+              type: boolean
+            allowPublicVoting:
+              type: boolean
+            electionCandidates:
+              type: array
+              items:
+                type: object
+                properties:
+                  candidateId:
+                    type: number
+                  candidateColorCode:
+                    type: string
+      example:
+        hackathonId: 1
+        stageId: 1
+        electionObject:
+          title: 'Election title'
+          description: 'Election description'
+          electionStarts: '2024-07-13T08:01:27Z'
+          electionEnds: '2024-07-13T08:01:27Z'
+          allowPublicVoting: false
+        electionVotingPoint:
+          - voterType: subscriber
+            point: 10
+          - voterType: course-buyer
+            point: 5
+          - voterType: ordinary-user
+            point: 1
+
+    hackathonElectionCasting:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        electionId:
+          type: integer
+        yourCandidateId:
+          type: integer
+      example:
+        electionId: 1
+        yourCandidateId: 1
+
+    InviteAction:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        electionId:
+          type: integer
+        yourCandidateId:
+          type: integer
+      example:
+        invitationId: 1
+        action: accepted
+
+    InviteRevoke:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        electionId:
+          type: integer
+        yourCandidateId:
+          type: integer
+      example:
+        invitationId: 1
+
+    CompileVerdicts:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        stageId:
+          type: integer
+      example:
+        hackathonId: 1
+        stageId: 1
+
+    AuthenticateCard:
+      type: object
+      properties:
+        cardDetails:
+          type: object
+          properties:
+            cardNumber:
+              type: string
+            cardMonth:
+              type: string
+            cardYear:
+              type: string
+            securityCode:
+              type: string
+        amount:
+          type: integer
+        orderId:
+          type: string
+        transactionId:
+          type: string
+      example:
+        type: course
+        cardDetails:
+          cardNumber: 1234567890123456
+          cardMonth: 12
+          cardYear: 25
+          securityCode: 123
+        amount: 1000
+        orderId: order_123456
+        transactionId: tx_123456
+        currencyId: NGN 
+        channel: web
+        description: payment for course
+
+
+    StageUpdate:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        stageId:
+          type: integer
+      example:
+        title: stage title
+        description: stage description
+        order: 1
+        gradingStarts: 2024-08-01 02:52:05
+        gradingEnds: 2024-08-09 02:52:05
+
+    InviteJudge:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        graceDay:
+          type: integer
+        judgesData:
+          type: array
+          items:
+            type: object
+            properties:
+              email:
+                type: string
+              isTeamLead:
+                type: boolean
+      example:
+        hackathonId: 1
+        graceDay: 5
+        judgesData:
+          - email: musaakandeojo@gmail.com
+            isTeamLead: false
+          - email: bongshime@gmail.com
+            isTeamLead: false
+
+    hackathonGrade:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        currentStageId:
+          type: integer
+        participantId:
+          type: integer
+        score:
+          type: integer
+        rank:
+          type: string
+        remark:
+          type: string
+        proceedObject:
+          type: object
+          properties:
+            canProceedToNextStage:
+              type: boolean
+            nextStageId:
+              type: number
+      example:
+        hackathonId: 1
+        currentStageId: 69
+        nextStageId: 68
+        promotedUsers: [1,2,3]
+
+    hackathonJudgeGrading:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        currentStageId:
+          type: integer
+        participantId:
+          type: integer
+        score:
+          type: integer
+        rank:
+          type: string
+        remark:
+          type: string
+        proceedObject:
+          type: object
+          properties:
+            canProceedToNextStage:
+              type: boolean
+            nextStageId:
+              type: number
+      example:
+        hackathonId: 1
+        stageId: 1
+        submissionId: 1
+        score: 95
+        comment: Olawale obviously followed the right criteria perfectly. He also expantaite his though process within reasonable context.
+        remark: good
+
+    hackathonApplicationAction:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        action:
+          type: string
+        applicationIds:
+          type: array
+      example:
+        hackathonId: 1
+        action: accepted
+        applicationIds: [1, 2, 3]
+
+    hackathonSubmission:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        submisssionLink:
+          type: string
+        comments:
+          type: string
+      example:
+        hackathonId: 1
+        stageId: 1
+        submissionLink: https://google.com/entwuit/xyzdrive
+        comments: submission comment
+
+    UpdatehackathonPrize:
+      type: object
+      properties:
+        hackathonId:
+          type: integer
+        coursePaymentReference:
+          type: string
+        subscriptionPaymentReference:
+          type: string
+      example:
+        title: first position
+        amount: 1000
+        description: first position
+        avatar: https://google.com/image
+        colorCode: xxccvv
+
+    CourseReview:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        courseId: 1
+        courseMaterialId: 1
+        comment: The course content meets every standard of Entwuit publication.
+        wayForward: we don't support child pornography.
+        verdict: good
+    RemoveQuestion:
+      type: object
+      properties:
+        id:
+          quizId: integer
+        questionId:
+          type: integer
+      example:
+        quizId: 1
+        questionId: 1
+
+    Appeal:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        courseId: 1
+        comment: The course content meets every standard of Entwuit publication.
+        additionalAppealAttachment: [1, 2]
+    UpdateAppeal:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        comment: The course content meets every standard of Entwuit publication.
+
+    AppealItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        courseId: 1
+        sectionItemId: 1
+        comment: The course content meets every standard of Entwuit publication.
+        additionalAppealAttachment: [1, 2]
+
+    updateReview:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        comment: The course content meets every standard of Entwuit publication.
+        wayForward: we don't support child pornography.
+        verdict: good
+
+    SubmitCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountNumber:
+          type: string
+      example:
+        courseId: 1
+
+    AccountDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        accountNumber: "3091270721"
+        bankCode: "1234"
+
+    NewAccountDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        newAccountNumber: "3091270721"
+        newBankCode: "1234"
+
+    OTPVerification:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        otp: "3091270721"
+        
+    withdrawal:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        amount: 100
+
+    TransactionAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        oldAccountId: 1
+        newAccountId: 2
+    ActivateAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        accountId: 1
+
+    ResolvedTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        paymentRequestId: 5
+        reason: I repaid this money to this your local bank account because it fell through the first time after it has been approved for withdrawal.
+
+    ResolvedTransactionForWallet:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        type: credit
+        userId: 1
+        amount: 500
+        reason: I credited this user wallet with this amount bacause paystack deduct his money but Entwuit wallet was credited because it fell through.
+
+    SubmitCourseMaterial:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      example:
+        courseId: 1
+        courseMaterialId: 1
+
+    CourseList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Course'
+
+    LanguageList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Language'
+
+    CourseAcceptance:
+      type: object
+      properties:
+        courseId:
+          type: number
+      example:
+        courseId: 1
+
+    CourseRejection:
+      type: object
+      properties:
+        courseId:
+          type: number
+      example:
+        courseId: 1
+        reviewObject:
+          comment: This course contains religious sensitive information, which is not accepted on Entwuit.
+          wayForward: 1. Replace the video 2. Ensure your PDF is well formatted
+        additionalReviewAttachment: [1, 2]
+
+    ItemShadow:
+      type: object
+      properties:
+        courseId:
+          type: number
+      example:
+        status: published
+        shadowItemId: 1
+        reviewObject:
+          comment: This course contains religious sensitive information, which is not accepted on Entwuit.
+          wayForward: 1. Replace the video 2. Ensure your PDF is well formatted
+
+    SectionItemAcceptance:
+      type: object
+      properties:
+        courseId:
+          type: number
+        sectionId:
+          type: number
+        sectionItemId:
+          type: number
+      example:
+        courseId: 1
+        sectionId: 1
+        sectionItemId: 1
+
+    SectionItemRejection:
+      type: object
+      properties:
+        courseId:
+          type: number
+        sectionId:
+          type: number
+        sectionItemId:
+          type: number
+        reviewObject:
+          type: object
+          properties:
+            comment:
+              type: string
+            wayForward:
+              type: string
+      example:
+        courseId: 1
+        sectionId: 1
+        sectionItemId: 1
+        reviewObject:
+          comment: This course contains religious sensitive information, which is not accepted on Entwuit.
+          wayForward: 1. Replace the video 2. Ensure your PDF is well formatted
+        additionalReviewAttachment: [1, 2]
+
+    TestSetUp:
+      type: object
+      properties:
+        quizId:
+          type: number
+        testSetUp:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: number
+              relatedMaterialId:
+                type: number
+      example:
+        testId: 1
+        testSetUp:
+          - sectionId: 1
+            questionIds: [1, 2, 3]
+          - sectionId: 2
+            questionIds: [1, 2, 3]
+
+    PaymentApproval:
+      type: object
+      properties:
+        approvalType:
+          type: string
+        approvalObject:
+          type: array
+          items:
+            type: object
+            properties:
+              paymentRequestId:
+                type: integer
+              verdict:
+                type: string
+              reason:
+                type: string
+      example:
+        approvalObject:
+          - paymentRequestId: 1
+            verdict: approved
+            reason: I found this payment request valid enough for payment processing
+          - paymentRequestId: 2
+            verdict: approved
+            reason: I found this payment request valid enough for payment processing
+
+    UserPaymentApproval:
+      type: object
+      properties:
+        approvalType:
+          type: string
+        approvalObject:
+          type: array
+          items:
+            type: object
+            properties:
+              paymentRequestId:
+                type: integer
+              verdict:
+                type: string
+              reason:
+                type: string
+      example:
+        approvalType: user
+        paymentRequestId: 1
+        reason: I found this payment request valid enough for payment processing
+        verdict: approved
+    SuspendUserWallet:
+      type: object
+      properties:
+        approvalType:
+          type: string
+        approvalObject:
+          type: array
+          items:
+            type: object
+            properties:
+              paymentRequestId:
+                type: integer
+              verdict:
+                type: string
+              reason:
+                type: string
+      example:
+        userId: 1
+        reason: This user is currently under suspicion for fraudulent activities on our platform hence we suspend the user wallet from transactions for now.
+
+    PaymentRequest:
+      type: object
+      properties:
+        requestObject:
+          type: array
+          items:
+            type: object
+            properties:
+              educatorId:
+                type: integer
+              sharingConfigId:
+                type: integer
+              reason:
+                type: string
+      example:
+        requestObject:
+          - educatorId: 1
+            sharingConfigId: 1
+            reason: This educator is due for payment for the service offer between January 2024 and February 2024
+          - educatorId: 2
+            sharingConfigId: 1
+            reason: This educator is due for payment for the service offer between March 2024 and April 2024
+
+    QuizSetUp:
+      type: object
+      properties:
+        quizId:
+          type: number
+        question_setUp:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: number
+              relatedMaterialId:
+                type: number
+      example:
+        quizId: 1
+        question_setUp:
+          - questionId: 1
+            relatedMaterialId: 1
+            objectiveId: 1
+          - questionId: 2
+            relatedMaterialId: 1
+            objectiveId: 2
+          - questionId: 3
+            relatedMaterialId: 1
+            objectiveId: 3
+
+    UpdateSetUp:
+      type: object
+      properties:
+        quizId:
+          type: number
+        question_setUp:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: number
+              relatedMaterialId:
+                type: number
+      example:
+        quizId: 1
+        questionId: 1
+        relatedMaterialId: 1
+        objectiveId: 1
+
+    PaymentRequestWithdraw:
+      type: object
+      properties:
+        quizId:
+          type: number
+        question_setUp:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: number
+              relatedMaterialId:
+                type: number
+      example:
+        amount: 100
+        reason: I need money to withdraw.
+
+    UserCategories:
+      type: object
+      properties:
+        userId:
+          type: number
+        categories:
+          type: array
+          items:
+            type: number
+
+      example:
+        userId: 1
+        categories: [1, 2, 3, 4]
+
+    InviteExistingTestTaker:
+      type: object
+      properties:
+        testId:
+          type: number
+        messageId:
+          type: number
+        duration:
+          type: number
+        durationType:
+          type: string
+        invitedUserIds:
+          type: array
+          items:
+            type: number
+      example:
+        testId: 1
+        messageId: 1
+        expiresIn: 5
+        expireType: day
+        invitedUserIds: [1, 2, 3]
+
+    TakeTheQuiz:
+      type: object
+      properties:
+        quizId:
+          type: number
+        question_response:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: number
+              optionIds:
+                type: array
+                items:
+                  type: number
+      example:
+        quizId: 1
+        question_response:
+          - questionId: 1
+            optionIds:
+              - 1
+              - 2
+          - questionId: 2
+            optionIds:
+              - 3
+
+    TakeTheTest:
+      type: object
+      properties:
+        testId:
+          type: number
+        sections_response:
+          type: array
+          items:
+            type: object
+            properties:
+              sectionId:
+                type: number
+              questions_response:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    questionId:
+                      type: number
+                    userAnswer:
+                      type: string
+                    optionIds:
+                      type: array
+                      items:
+                        type: number
+      example:
+        testId: 1
+        startPeriod: 2024-04-29 22:00:07
+        endPeriod: 2024-04-29 22:50:07
+        sections_response:
+          - sectionId: 1
+            questions_response:
+              - questionId: 1
+                optionIds:
+                  - 1
+              - questionId: 2
+                userAnswer: water
+              - questionId: 3
+                userAnswer: x = 5
+          - sectionId: 2
+            questions_response:
+              - questionId: 4
+                userAnswer: sunlight
+              - questionId: 5
+                optionIds:
+                  - 1
+                  - 2
+              - questionId: 6
+                userAnswer: earth
+
+    MapQuestion:
+      type: object
+      properties:
+        testId:
+          type: number
+        set_up:
+          type: array
+          items:
+            type: object
+            properties:
+              categoryId:
+                type: number
+              questionQuantity:
+                type: number
+      example:
+        quizId: 1
+        set_up:
+          - categoryId: 1
+            questionQuantity: 1
+          - categoryId: 2
+            questionQuantity: 1
+
+
+    QuizSection:
+      type: object
+      properties:
+        quizId:
+          type: number
+        sectionsBody:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              url:
+                type: string
+              parentId:
+                type: number
+      example:
+        quizId: 1
+        sectionsBody:
+          - title: Part A
+            url: http://image.jpg
+            description: This section tests the user's understanding of the basic usage of linear algebra
+          - title: Part B
+            url: http://image.jpg
+            description: This section tests the user's understanding of the basic usage of linear algebra
+
+    QuizSectionList:
+      type: array
+      items:
+        $ref: '#/components/schemas/QuizSection'
+
+    UpdateQuizSection:
+      type: object
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+        parentId:
+          type: number
+      example:
+        title: Part C
+        url: http://image.jpg
+        description: amdallah
+
+    Feedback:
+      type: object
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+        parentId:
+          type: number
+      example:
+        ratings: 5
+        comment: I love my experience on this app. I was able to find my way easily and I  liked that there were no distractions during the creation process.
+        courseId: 1
+        hackathonId: 1
+        feedbackType: course-taken
+
+    Category:
+      type: object
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+        parentId:
+          type: number
+      example:
+        name: Computer Science
+        url: http://image.jpg
+        parentId: 0
+    UpdateQuestionCategory:
+      type: object
+      properties:
+        name:
+          type: string
+      example:
+        title: Computer Science
+
+    PromoteCourse:
+      type: object
+      properties:
+        refferalPercentage:
+          type: number
+      example:
+        refferalPercentage: 0.05
+
+    UpdateOption:
+      type: object
+      properties:
+        refferalPercentage:
+          type: number
+
+      example:
+        body: Kazakhistan
+        assignedScore: 2
+        isCorrect: false
+
+    CategoryList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Category'
+
+    QuestionCategory:
+      type: array
+      items:
+        type: object
+        properties:
+          title:
+            type: string
+      example:
+        - title: Computer Science
+        - title: Computer Science Evolution
+
+    QuestionCategoryList:
+      type: array
+      items:
+        $ref: '#/components/schemas/QuestionCategory'
+
+    Test:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        logo:
+          type: string
+        testIntroUrl:
+          type: string
+        viewResult:
+          type: boolean
+        startDate:
+          type: date
+        endDate:
+          type: date
+        trialThresold:
+          type: number
+        duration:
+          type: number
+        durationType:
+          type: string
+        testSections:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+              url:
+                type: string
+      example:
+        title: NDA Employment Test
+        description: This test is to our candidates on their thinking capacity. it is divided into two sections. Quantitative section and Verbal section
+        logo: http://image.jpg
+        testIntroUrl: http://image.jpg
+        viewResult: false
+        testStarts: 2024-04-05 08:00:28
+        duration: 45
+        durationType: minutes
+        trialThresold: 1
+        testCategories: [1]
+        testSections:
+          - title: Quantitative Reasoning
+            description: This section tests the user ability to compute numbers together by looking for missing shape.
+            sectionIntro: http://image.jpg
+            duration: 30
+            durationType: minutes
+          - title: Verbal Reasoning
+            description: This section tests the user ability to perform analogy between scenarious.
+            sectionIntro: http://image1.jpg
+            duration: 15
+            durationType: minutes
+
+    ItemObjective:
+      type: object
+      properties:
+        curriculumId:
+          type: number
+        itemobjectiveBody:
+          type: array
+          items:
+            type: object
+
+      example:
+        curriculumId: 1
+        objectiveBody:
+          - title: Letter Identification
+          - title: Spelling Correctness
+
+    UpdateObjective:
+      type: object
+      properties:
+        title:
+          type: number
+        isAMustPass:
+          type: boolean
+        passPercentage:
+          type: number
+
+      example:
+        title: Mispronunciation
+
+    TestResult:
+      type: object
+      properties:
+        testId:
+          type: number
+        testers:
+          type: array
+          items:
+            type: number
+
+      example:
+        testId: 1
+        testers: [1, 2, 3]
+
+    TestFeedback:
+      type: object
+      properties:
+        feedback:
+          type: string
+        testId:
+          type: number
+        ratings:
+          type: number
+      example:
+        testId: 1
+        feedback: I love my experience on this app. I was able to find my way easily and I  liked that there were no distractions during the
+        ratings: 5
+
+    UpdateTest:
+      type: object
+      properties:
+        body:
+          type: string
+        url:
+          type: string
+        type:
+          type: number
+      example:
+        body: Computer Science
+        url: http://image.jpg
+
+    TestList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Test'
+    Chat:
+      type: object
+      properties:
+        body:
+          type: string
+        url:
+          type: string
+        type:
+          type: number
+      example:
+        receiverId: 1
+        content: Hi, Dear Joy Offiong My student are having  trouble with email notifications. most of them said they dont receive email when I forward their result to them. Thank u.
+    Question:
+      type: object
+      properties:
+        body:
+          type: string
+        url:
+          type: string
+        type:
+          type: number
+      example:
+        body: Computer Science
+        url: http://image.jpg
+        questionType: multiple-choice
+
+    UpdateTestResult:
+      type: object
+      properties:
+        body:
+          type: string
+        url:
+          type: string
+        type:
+          type: number
+      example:
+        totalGivenMarks: 19
+        conbinedAggregate: 50
+    UpdateQuestion:
+      type: object
+      properties:
+        body:
+          type: string
+        url:
+          type: string
+        type:
+          type: number
+      example:
+        body: Computer Science
+        url: http://image.jpg
+        questionType: multiple-choice-single
+        questionCategoryId: 1
+        levelOfDifficulty: simple
+        provideSearchEngine: false
+        provideCodeEditor: false
+        instructions: To answer this question, we expect you to have a number counter with your child.
+        displayType: partial
+
+    ManualGrade:
+      type: object
+      properties:
+        testId:
+          type: string
+        scoreInput:
+          type: array
+          items:
+            type: object
+            properties:
+            studentId:
+              type: integer
+            totalGivenMarks:
+              type: integer
+      example:
+        testId: 1
+        scoreInput: [{ studentId: 2, totalGivenMarks: 30 }, { studentId: 5, totalGivenMarks: 40 }]
+
+    UpdateTests:
+      type: object
+      properties:
+        body:
+          type: string
+        url:
+          type: string
+        type:
+          type: number
+      example:
+        title: NDA promotional test
+        description: This test is  for the purpose of evaluating new recruits to the company. It will be used by HR
+        logo: https://logo.com/nda
+        testIntroUrl: https://logo.com/nda
+        viewResult: false
+        testStarts: 2024-04-05 07:00:28
+        trialThresold: 2
+        duration: 20
+        durationType: hour
+        testCategories: [1, 2, 3]
+
+    QuestionList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Question'
+
+    TestQuestion:
+      type: array
+      items:
+        type: object
+        properties:
+          provideSearchEngine:
+            type: string
+          levelOfDifficulty:
+            type: string
+          body:
+            type: string
+          duration:
+            type: number
+          durationType:
+            type: string
+          answerObject:
+            type: object
+            properties:
+              content:
+              type: string
+              assignedScore: 4
+          provideCodeEditor:
+            type: string
+          questionType:
+            type: string
+          url:
+            type: string # Assuming url is a string, update if it's a different type
+          options:
+            type: array
+            items:
+              type: object
+              properties:
+                body:
+                  type: string
+                isCorrect:
+                  type: boolean
+      example:
+        - body: Who is the president of Nigeria?
+          url: http://image.jpg
+          questionType: multiple-choice-single
+          levelOfDifficulty: normal
+          provideCodeEditor: false
+          provideSearchEngine: false
+          duration: 10
+          durationType: minutes
+          options:
+            - body: A. President Nana Kuffo
+              isCorrect: false
+              assignedScore: 1
+            - body: B. President Asiwaju Tinubu(BAT)
+              isCorrect: true
+              assignedScore: 1
+            - body: C. President Goodluck Jonathan
+              isCorrect: false
+              assignedScore: 1
+            - body: D. Aare Olusegun Obasanjo
+              isCorrect: false
+              assignedScore: 1
+        - body: In Science, the basic unit of life is known as ............
+          url: http://image.jpg
+          questionType: german
+          levelOfDifficulty: difficult
+          answerObject:
+            content: Cell
+            assignedScore: 1
+          provideCodeEditor: false
+          provideSearchEngine: false
+          duration: 10
+          durationType: minutes
+
+    QuestionBank:
+      type: array
+      items:
+        type: object
+        properties:
+          body:
+            type: string
+          questionType:
+            type: string
+          url:
+            type: string # Assuming url is a string, update if it's a different type
+          options:
+            type: array
+            items:
+              type: object
+              properties:
+                body:
+                  type: string
+                isCorrect:
+                  type: boolean
+      example:
+        - body: Who is the president of Nigeria?
+          url: http://image.jpg
+          questionType: multiple-choice-single
+          levelOfDifficulty: normal
+          questionCategory: 1
+          objectiveId: 1
+          options:
+            - body: A. President Nana Kuffo
+              isCorrect: false
+              assignedScore: 1
+            - body: B. President Asiwaju Tinubu(BAT)
+              isCorrect: true
+              explanation: Asiwaju Bola Ahmed Tinubu is the current president of Nigeria, having assumed office on May 29, 2023.
+              assignedScore: 1
+            - body: C. President Goodluck Jonathan
+              isCorrect: false
+              assignedScore: 1
+            - body: D. Aare Olusegun Obasanjo
+              isCorrect: false
+              assignedScore: 1
+        - body: The former capital of Nigeria was located in which state?
+          url: http://image.jpg
+          questionType: multiple-choice-single
+          levelOfDifficulty: difficult
+          questionCategory: 2
+          objectiveId: 1
+          options:
+            - body: A. Abuja
+              isCorrect: false
+              assignedScore: 2
+            - body: B. Lagos
+              isCorrect: true
+              assignedScore: 2
+              explanation: Lagos served as the capital of Nigeria from 1914 until 1991, when the capital was moved to Abuja.
+            - body: C. Warri
+              isCorrect: false
+              assignedScore: 2
+            - body: D. Kano
+              isCorrect: false
+              assignedScore: 2
+
+    Quiz:
+      type: object
+      properties:
+        sectionItemObject:
+          type: object
+          properties:
+            curriculumSectionId:
+              type: number
+            title:
+              type: string
+            order:
+              type: number
+            type:
+              type: string
+            isFree:
+              type: boolean
+            url:
+              type: string
+            additionalMaterials:
+              type: array
+              items:
+                type: number
+        quizBodyObject:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            url:
+              type: string
+            isAMustPass:
+              type: boolean
+            passMark:
+              type: number
+            trialThresold:
+              type: number
+            nextTrial:
+              type: number
+            duration:
+              type: number
+      example:
+        sectionItemObject:
+          curriculumSectionId: 1
+          title: Variables and Data Types
+          order: 1
+          type: lecture
+          isFree: true
+          url: https://www.example.com/lecture1
+        quizBodyObject:
+          title: quantitative Test part 1
+          description: This test aims to test the user's understanding of algebra.
+          url: http://image.jpg
+          isAMustPass: false
+          passMark: 60
+          trialThresold: 3
+          nextTrial: 1440
+          duration: 300
+
+    UpdateQuiz:
+      type: object
+      properties:
+        sectionItemObject:
+          type: object
+          properties:
+            curriculumSectionId:
+              type: number
+            title:
+              type: string
+            order:
+              type: number
+            type:
+              type: string
+            isFree:
+              type: boolean
+            url:
+              type: string
+            additionalMaterials:
+              type: array
+              items:
+                type: number
+        quizBodyObject:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            url:
+              type: string
+            isAMustPass:
+              type: boolean
+            passMark:
+              type: number
+            trialThresold:
+              type: number
+            nextTrial:
+              type: number
+            duration:
+              type: number
+            grading:
+              type: object
+              properties:
+                categoryGrading:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      categoryId:
+                        type: number
+                      isAMustPass:
+                        type: boolean
+                      passPercentage:
+                        type: number
+                objectiveGrading:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      objectiveId:
+                        type: number
+                      isAMustPass:
+                        type: boolean
+                      passPercentage:
+                        type: number
+      example:
+        title: 'quantitative Test part 1'
+        description: "This test aims to test the user's understanding of algebra."
+        url: 'http://image.jpg'
+        isAMustPass: false
+        passMark: 60
+        trialThresold: 3
+        nextTrial: 1440
+        duration: 300
+        grading:
+          categoryGrading:
+            - categoryId: 1
+              isAMustPass: false
+              passPercentage: 20
+            - categoryId: 2
+              isAMustPass: false
+              passPercentage: 20
+          objectiveGrading:
+            - objectiveId: 1
+              isAMustPass: false
+              passPercentage: 20
+            - objectiveId: 2
+              isAMustPass: false
+              passPercentage: 20
+
+    QuizList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Quiz'
+
+    Institution:
+      type: object
+      properties:
+        name:
+          type: string
+        about:
+          type: string
+        facebook:
+          type: string
+        twitter:
+          type: string
+        linkedIn:
+          type: string
+        youtube:
+          type: string
+        website:
+          type: string
+        countryId:
+          type: string
+      example:
+        name: Tech University
+        about: Tech University is a leading institution in the field of technology and innovation. Established in 1990, it has been at the forefront of research and development, producing top-notch engineers and tech entrepreneurs.
+        facebook: https://www.facebook.com/TechUniversity
+        twitter: https://twitter.com/TechUni
+        youtube: https://www.youtube.com/user/TechUniversityChannel
+        website: https://www.techuniversity.edu
+        countryId: 1
+
+    InstitutionList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Institution'
+
+        courseId: 1
+
+    Instructor:
+      type: object
+      properties:
+        courseId:
+          type: number
+        instructorObject:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              about:
+                type: string
+              website:
+                type: string
+              facebook:
+                type: string
+              linkedIn:
+                type: string
+              twitter:
+                type: string
+              youtube:
+                type: string
+          example:
+            - name: John Doe
+              bio: John Doe is a software developer with over 10 years of experience in the field of software development. He has worked with several companies and has a wealth of experience in the field.
+              website: https://www.johndoe.com
+              facebook: https://www.facebook.com/johndoe
+              twitter: https://twitter.com/johndoe
+              youtube: https://www.youtube.com/user/johndoe
+              linkedln: https://www.linkedln.com/in/johndoe
+            - name: Another Instructor
+              bio: About the second instructor.
+              website: https://www.example.com
+              facebook: https://www.facebook.com/example
+              twitter: https://twitter.com/example
+              youtube: https://www.youtube.com/user/example
+              linkedln: https://www.linkedln.com/in/example
+
+    InstructorList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Instructor'
+
+    Pagination:
+      type: object
+      properties:
+        limit:
+          type: number
+        page:
+          type: number
+        totalResults:
+          type: number
+        totalPages:
+          type: number
+      example:
+        limit: 10
+        page: 1
+        totalResults: 100
+        totalPages: 10
+
+    AuthTokens:
+      type: object
+      properties:
+        access:
+          $ref: '#/components/schemas/Token'
+        refresh:
+          $ref: '#/components/schemas/Token'
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: number
+        message:
+          type: string
+
+  responses:
+    DuplicateEmail:
+      description: Email already taken
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 400
+            message: Email already taken
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 401
+            message: Please authenticate
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 403
+            message: Forbidden
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 404
+            message: Not found
+    EmailUnverified:
+      description: Email not verified
+      content:
+        application/json:
+          schema:
+            code: number
+            isVerified: boolean
+            email: string
+            message: string
+          example:
+            code: 401
+            isVerified: false
+            email: newuser@example.com
+            message: 'Please verify your email to login. We have sent you a verification email.'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

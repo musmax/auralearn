@@ -25,6 +25,7 @@ try {
   sequelize
     .sync({
       // force: true,
+      //alter: true,
     })
     .then(() => {
       // Load dummy data

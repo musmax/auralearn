@@ -15,6 +15,7 @@ const { buildWhereCondition } = require('../utils/FilterSort');
 const { Objective } = require('../models/objective.model');
 const { sequelize } = require('../config/database');
 const { QuizSetUp } = require('../models/quizSetUp.model');
+const { ProgressTracker } = require('../models/progressTracker.model');
 
 /**
  * @typedef {Object} CreateCurriculumObject
@@ -127,17 +128,39 @@ const getCurriculumById = async (id) => {
 };
 
 /**
- * Update curriculum by id
+ * Update curriculum by id (with status check)
  * @param {number} id
- * @returns {Promise<CreateCurriculumObject}
+ * @param {Object} curriculumObject
+ * @param {number} userId
+ * @returns {Promise<Object>}
  */
-const updateCurriculumById = async (id, curriculumObject) => {
+const updateCurriculumById = async (id, curriculumObject, userId) => {
   const curriculum = await Curriculum.findByPk(id);
+  
   if (!curriculum) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Curriculum not found');
   }
+  if (curriculum.createdBy !== userId) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      'You can only edit curricula that you created'
+    );
+  }
+  if (curriculum.status !== 'draft' && curriculum.status !== 'rejected') {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      `Cannot edit curriculum with status: ${curriculum.status}. You can only edit curricula with 'draft' or 'rejected' status.`
+    );
+  }
+
+  // If curriculum was rejected and is being edited, set back to draft
+  if (curriculum.status === 'rejected') {
+    curriculum.status = 'draft';
+  }
+
   Object.assign(curriculum, curriculumObject);
-  curriculum.save();
+  await curriculum.save();
+  
   return curriculum;
 };
 
@@ -222,11 +245,49 @@ const getCurriculumSectionById = async (id) => {
  * @param {number} id
  * @returns {Promise<CreateCurriculumObject}
  */
-const updateCurriculumSectionById = async (id, curriculumSectionObject) => {
+//This is Mr Musa's code. I left it in comments in case we need to refer to it later.
+/**const updateCurriculumSectionById = async (id, curriculumSectionObject) => {
   const sectionItem = await CurriculumSection.findByPk(id);
   if (!sectionItem) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Section not found');
   }
+  Object.assign(sectionItem, curriculumSectionObject);
+  await sectionItem.save();
+  return sectionItem;
+};**/
+/**
+ * Update curriculum section by id
+ * @param {number} id
+ * @param {Object} curriculumSectionObject
+ * @returns {Promise<Object>}
+ */
+const updateCurriculumSectionById = async (id, curriculumSectionObject) => {
+  const sectionItem = await CurriculumSection.findByPk(id, {
+    include: [
+      {
+        association: 'CurriculumSection', // This gets the parent Curriculum
+        attributes: ['id', 'status'],
+      },
+    ],
+  });
+  
+  if (!sectionItem) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Section not found');
+  }
+
+  // Check if parent curriculum exists and get its status
+  if (!sectionItem.CurriculumSection) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Parent curriculum not found');
+  }
+
+  // SIMPLE STATUS CHECK
+  if (sectionItem.CurriculumSection.status !== 'draft' && sectionItem.CurriculumSection.status !== 'rejected') {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      `Cannot edit section when parent curriculum status is: ${sectionItem.CurriculumSection.status}. You can only edit when curriculum is 'draft' or 'rejected'.`
+    );
+  }
+
   Object.assign(sectionItem, curriculumSectionObject);
   await sectionItem.save();
   return sectionItem;
@@ -1760,8 +1821,286 @@ const mapQuestionsToQuiz = async (createdBy, setUpBody) => {
     })
   );
 };
+/**
+ * Track user progress on curriculum items
+ * @param {Object} progressData
+ * @param {number} currentUser
+ * @returns {Promise<Object>}
+ */
+const progressTracker = async (progressData, currentUser) => {
+  const { curriculumId, itemId } = progressData;
 
+  // STEP 1: Verify curriculum exists
+  const curriculum = await Curriculum.findByPk(curriculumId);
+  if (!curriculum) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Curriculum not found');
+  }
+
+  // STEP 2: Verify item exists
+  const item = await SectionItems.findByPk(itemId);
+  if (!item) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Item not found');
+  }
+
+  // STEP 3: Check if curriculum requires sequential order
+  if (curriculum.inOrder === true) {
+    // Get all items in this curriculum, ordered by their sequence
+    const allItems = await SectionItems.findAll({
+      include: [{
+        model: CurriculumSection,
+        as: 'CurriculumSectionItem',
+        where: { curriculum_id: curriculumId },
+        required: true,
+      }],
+      order: [
+        [{ model: CurriculumSection, as: 'CurriculumSectionItem' }, 'order', 'ASC'],
+        ['order', 'ASC']
+      ],
+    });
+
+    // Get all completed items by this user
+    const completedProgress = await ProgressTracker.findAll({
+      where: {
+        userId: currentUser,
+        curriculumId: curriculumId,
+      },
+    });
+
+    // Create a set of completed item IDs for quick lookup
+    const completedItemIds = new Set(completedProgress.map(p => p.itemId));
+
+    // Find the index of the item the user is trying to complete
+    const targetItemIndex = allItems.findIndex(i => i.id === itemId);
+    
+    if (targetItemIndex === -1) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'Item not found in curriculum');
+    }
+
+    // Check if all previous items have been completed
+    for (let i = 0; i < targetItemIndex; i++) {
+      if (!completedItemIds.has(allItems[i].id)) {
+        // Found an incomplete item before the target item
+        const nextRequiredItem = allItems[i];
+        throw new ApiError(
+          httpStatus.FORBIDDEN, 
+          `This curriculum requires sequential completion. Please complete: "${nextRequiredItem.title}" first.`
+        );
+      }
+    }
+  }
+
+  // STEP 4: Create or update progress record (same as before)
+  const [progress, created] = await ProgressTracker.findOrCreate({
+    where: {
+      userId: currentUser,
+      curriculumId,
+      itemId,
+    },
+    defaults: {
+      userId: currentUser,
+      curriculumId,
+      itemId,
+      completedAt: new Date(),
+    },
+  });
+
+  if (!created) {
+    progress.completedAt = new Date();
+    await progress.save();
+  }
+
+  return progress;
+};
+
+/**
+ * Get user progress for a curriculum
+ * @param {number} curriculumId
+ * @param {number} userId
+ * @returns {Promise<Object>}
+ */
+const getProgressTracker = async (curriculumId, userId) => {
+  const curriculum = await Curriculum.findByPk(curriculumId, {
+    include: [
+      {
+        association: 'CurriculumSection',
+        include: [
+          {
+            association: 'CurriculumSectionItem',
+          },
+        ],
+      },
+    ],
+  });
+
+  if (!curriculum) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Curriculum not found');
+  }
+
+  // Get all progress records for this user and curriculum
+  const progressRecords = await ProgressTracker.findAll({
+    where: {
+      userId,
+      curriculumId,
+    },
+  });
+
+  // Calculate total items and completed items
+  let totalItems = 0;
+  curriculum.CurriculumSection.forEach((section) => {
+    totalItems += section.CurriculumSectionItem.length;
+  });
+
+  const completedItems = progressRecords.length;
+  const progressPercentage = totalItems > 0 ? (completedItems / totalItems) * 100 : 0;
+
+  return {
+    curriculumId,
+    userId,
+    totalItems,
+    completedItems,
+    progressPercentage: Math.round(progressPercentage * 100) / 100,
+    progressRecords,
+  };
+};
 // Helper function to get random questions
+/**
+ * Get all progress for a user across all curricula
+ * @param {number} userId
+ * @returns {Promise<Array>}
+ */
+const getAllUserProgress = async (userId) => {
+  // Get all curricula
+  const allCurricula = await Curriculum.findAll({
+    include: [
+      {
+        association: 'CurriculumSection',
+        include: [
+          {
+            association: 'CurriculumSectionItem',
+          },
+        ],
+      },
+    ],
+  });
+
+  // Get all progress records for this user
+  const allProgress = await ProgressTracker.findAll({
+    where: { userId },
+    include: [
+      {
+        association: 'item',
+        attributes: ['id', 'title', 'type'],
+      },
+    ],
+  });
+
+  // Group progress by curriculum
+  const progressByCurriculum = allProgress.reduce((acc, progress) => {
+    if (!acc[progress.curriculumId]) {
+      acc[progress.curriculumId] = [];
+    }
+    acc[progress.curriculumId].push(progress);
+    return acc;
+  }, {});
+
+  // Build response with progress for each curriculum
+  const result = allCurricula.map(curriculum => {
+    // Calculate total items
+    let totalItems = 0;
+    curriculum.CurriculumSection.forEach(section => {
+      totalItems += section.CurriculumSectionItem.length;
+    });
+
+    // Get completed items for this curriculum
+    const completedItems = progressByCurriculum[curriculum.id] || [];
+    const completedCount = completedItems.length;
+    
+    // Calculate percentage
+    const progressPercentage = totalItems > 0 
+      ? Math.round((completedCount / totalItems) * 100 * 100) / 100 
+      : 0;
+
+    return {
+      curriculumId: curriculum.id,
+      curriculumTitle: curriculum.title,
+      inOrder: curriculum.inOrder,
+      totalItems,
+      completedItems: completedCount,
+      progressPercentage,
+      completedItemsList: completedItems.map(p => ({
+        itemId: p.itemId,
+        itemTitle: p.item?.title,
+        itemType: p.item?.type,
+        completedAt: p.completedAt,
+      })),
+    };
+  });
+
+  return result;
+};
+/**
+ * Submit curriculum for review
+ * @param {number} curriculumId
+ * @param {number} instructorId
+ * @param {Object} submissionData
+ * @returns {Promise<Object>}
+ */
+const submitCurriculum = async (curriculumId, instructorId, submissionData = {}) => {
+  //Get the curriculum
+  const curriculum = await Curriculum.findByPk(curriculumId);
+  
+  if (!curriculum) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Curriculum not found');
+  }
+
+  //Verify ownership (only creator can submit)
+  if (curriculum.createdBy !== instructorId) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN, 
+      'You can only submit curricula that you created'
+    );
+  }
+
+  //Check if curriculum can be submitted
+  if (curriculum.status !== 'draft' && curriculum.status !== 'rejected') {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Cannot submit curriculum with status: ${curriculum.status}. Only 'draft' or 'rejected' curricula can be submitted.`
+    );
+  }
+
+  //Validate curriculum has content
+  const sections = await CurriculumSection.findAll({
+    where: { curriculum_id: curriculumId },
+    include: [{
+      association: 'CurriculumSectionItem',
+    }],
+  });
+
+  if (sections.length === 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Cannot submit empty curriculum. Please add at least one section.'
+    );
+  }
+
+  const totalItems = sections.reduce((sum, section) => {
+    return sum + (section.CurriculumSectionItem?.length || 0);
+  }, 0);
+
+  if (totalItems === 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Cannot submit curriculum without items. Please add content to your sections.'
+    );
+  }
+
+  //Update status to 'submitted'
+  curriculum.status = 'submitted';
+  await curriculum.save();
+
+  return curriculum;
+};
 
 module.exports = {
   createCurriculum,
@@ -1800,4 +2139,8 @@ module.exports = {
   deleteObjective,
   updateTheQuizSetUp,
   mapQuestionsToQuiz,
+  progressTracker,
+  getProgressTracker,
+  getAllUserProgress,
+  submitCurriculum,
 };

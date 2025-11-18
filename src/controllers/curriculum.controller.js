@@ -2,6 +2,7 @@ const httpStatus = require('http-status');
 const catchAsync = require('../utils/catchAsync');
 const { curriculumService, progressService } = require('../services');
 const pick = require('../utils/pick');
+const { get } = require('lodash');
 
 const createCurriculum = catchAsync(async (req, res) => {
   const curriculum = await curriculumService.createCurriculum(req.body, req.user.id);
@@ -31,7 +32,7 @@ const getCurriculumById = catchAsync(async (req, res) => {
 });
 
 const updateCurriculumById = catchAsync(async (req, res) => {
-  await curriculumService.updateCurriculumById(req.params.id, req.body);
+  await curriculumService.updateCurriculumById(req.params.id, req.body, req.user.id);
   res.status(httpStatus.OK).send({
     success: true,
     messsage: 'You successfully update a curriculum',
@@ -422,7 +423,55 @@ const viewStudentQuizResult = catchAsync(async (req, res) => {
     data: result,
   });
 });
+const progressTracker = catchAsync(async (req, res) => {
+  const progress = await curriculumService.progressTracker(req.body, req.user.id);
+  res.status(httpStatus.OK).send({
+    success: true,
+    message: 'Progress tracked successfully',
+    data: progress,
+  });
+});
 
+const getProgressTracker = catchAsync(async (req, res) => {
+  const { curriculumId, userId } = req.query;
+  const progress = await curriculumService.getProgressTracker(
+    curriculumId,
+    userId || req.user.id
+  );
+  res.status(httpStatus.OK).send({
+    success: true,
+    message: 'Progress fetched successfully',
+    data: progress,
+  });
+});
+const getAllUserProgress = catchAsync(async (req, res) => {
+  // Allow userId from query (for admins) or default to current user
+  const userId = req.query.userId || req.user.id;
+  
+  const progresses = await curriculumService.getAllUserProgress(userId);
+  
+  res.status(httpStatus.OK).send({
+    success: true,
+    message: 'All user progress fetched successfully',
+    data: progresses,
+  });
+});
+const submitCurriculum = catchAsync(async (req, res) => {
+  const curriculumId = req.params.id;
+  const instructorId = req.user.id;
+  
+  const curriculum = await curriculumService.submitCurriculum(
+    curriculumId, 
+    instructorId, 
+    req.body
+  );
+  
+  res.status(httpStatus.OK).send({
+    success: true,
+    message: 'Curriculum submitted for review successfully',
+    data: curriculum,
+  });
+});
 module.exports = {
   createCurriculum,
   getCurriculumById,
@@ -472,4 +521,8 @@ module.exports = {
   deleteObjective,
   updateTheQuizSetUp,
   mapQuestionsToQuiz,
+  progressTracker,
+  getProgressTracker,
+  getAllUserProgress,
+  submitCurriculum,
 };

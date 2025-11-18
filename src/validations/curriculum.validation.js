@@ -4,6 +4,8 @@ const createCurriculum = {
   body: Joi.object().keys({
     title: Joi.string().required(),
     overview: Joi.string().required(),
+    inOrder: Joi.boolean().default(false),
+    status: Joi.string().valid('draft').default('draft'),
   }),
 };
 
@@ -20,6 +22,8 @@ const updateCurriculum = {
   body: Joi.object().keys({
     overview: Joi.string(),
     courseId: Joi.number(),
+    inOrder: Joi.boolean(),
+    title: Joi.string(),
   }),
 };
 
@@ -394,7 +398,32 @@ const addOrRemoveQuestion = {
     quizId: Joi.number().required(),
   }),
 };
+const progressTracker = {
+  body: Joi.object().keys({
+    curriculumId: Joi.number().required(),
+    userId: Joi.number().required(),
+    itemId: Joi.number().required(),
+  }),
+};
 
+const getProgressTracker = {
+  query: Joi.object().keys({
+    curriculumId: Joi.number().required(),
+    userId: Joi.number(),
+  }),
+};
+const getAllUserProgress = {
+  query: Joi.object().keys({
+    userId: Joi.number(),  // Optional: for admins to check other users
+  }),
+};
+const submitCurriculum = {
+  params: Joi.object().keys({
+    id: Joi.number().required(),
+  }),
+  body: Joi.object().keys({
+  }),
+};
 module.exports = {
   createCurriculum,
   getCurriculum,
@@ -420,5 +449,9 @@ module.exports = {
   updateObjective,
   updateTheQuizSetUp,
   mapQuestionsToQuiz,
-  curriculumSectionItem
+  curriculumSectionItem,
+  progressTracker,
+  getProgressTracker,
+  getAllUserProgress,
+  submitCurriculum,
 };

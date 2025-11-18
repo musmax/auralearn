@@ -243,7 +243,14 @@ const countries = [
   { name: 'Zambia', code: 'ZM' },
   { name: 'Zimbabwe', code: 'ZW' },
 ];
-
+const CURRICULUM_STATUS = {
+  DRAFT: 'draft',
+  SUBMITTED: 'submitted',
+  UNDER_REVIEW: 'under_review',
+  REJECTED: 'rejected',
+  APPROVED: 'approved',
+};
 module.exports = {
   countries,
+  CURRICULUM_STATUS,
 };

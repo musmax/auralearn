@@ -122,8 +122,31 @@ router
     validate(curriculumValidation.fetchCurriculumSectionItem),
     curriculumController.deleteCurriculumSectionItemById
   );
+router.post(
+  '/progress-tracker',
+  auth(),
+  validate(curriculumValidation.progressTracker),
+  curriculumController.progressTracker
+);
 
-
+router.get(
+  '/progress-tracker',
+  auth(),
+  validate(curriculumValidation.getProgressTracker),
+  curriculumController.getProgressTracker
+);
+router.get(
+  '/progress-tracker/all',
+  auth(),
+  validate(curriculumValidation.getAllUserProgress),
+  curriculumController.getAllUserProgress
+);
+router.post(
+  '/:id/submit',
+  auth(),
+  validate(curriculumValidation.submitCurriculum),
+  curriculumController.submitCurriculum
+);
 module.exports = router;
 
 /**
@@ -165,7 +188,194 @@ module.exports = router;
  *                 data:
  *                   $ref: '#/components/schemas/Curriculum'
  */
+/**
+ * @swagger
+ * /curriculums/objectives:
+ *   post:
+ *     summary: Create objectives
+ *     description: Only instructors can create objectives for a curriculum
+ *     tags: [Curriculum]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - curriculumId
+ *               - objectiveBody
+ *             properties:
+ *               curriculumId:
+ *                 type: number
+ *                 description: The curriculum ID
+ *               objectiveBody:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   required:
+ *                     - title
+ *                   properties:
+ *                     title:
+ *                       type: string
+ *                       description: The objective title
+ *     responses:
+ *       "200":
+ *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: You successfully add objectives to your curriculum
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *       "401":
+ *         description: Unauthorized
+ *       "404":
+ *         description: Not Found
+ *
+ *   get:
+ *     summary: Get all objectives for a curriculum
+ *     description: Instructors can retrieve all objectives for their curriculum
+ *     tags: [Curriculum]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: curriculumId
+ *         required: true
+ *         schema:
+ *           type: number
+ *         description: The curriculum ID to fetch objectives for
+ *     responses:
+ *       "200":
+ *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: You successfully fetch all curriculum objectives
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *       "401":
+ *         description: Unauthorized
+ *       "404":
+ *         description: Not Found
+ */
+/**
+ * @swagger
+ * /curriculums/{id}/submit:
+ *   post:
+ *     summary: Submit curriculum for review
+ *     description: Instructors can submit their draft or rejected curricula for review
+ *     tags: [Curriculum]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Curriculum ID
+ *       
+ *     responses:
+ *       "200":
+ *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Curriculum submitted for review successfully
+ *                 data:
+ *                   type: object
+ *       "400":
+ *         description: Bad Request - Curriculum cannot be submitted (wrong status or empty)
+ *       "403":
+ *         description: Forbidden - Not the curriculum owner
+ *       "404":
+ *         description: Not Found
+ *       "401":
+ *         description: Unauthorized
+ */
 
+/**
+ * @swagger
+ * /curriculums/progress-tracker/all:
+ *   get:
+ *     summary: Get all progress for current user across all curricula
+ *     description: Users can view their progress on all curricula
+ *     tags: [Curriculum]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: userId
+ *         required: false
+ *         schema:
+ *           type: number
+ *         description: The user ID (for admins only, defaults to current user)
+ *     responses:
+ *       "200":
+ *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: All user progress fetched successfully
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       curriculumId:
+ *                         type: number
+ *                       curriculumTitle:
+ *                         type: string
+ *                       inOrder:
+ *                         type: boolean
+ *                       totalItems:
+ *                         type: number
+ *                       completedItems:
+ *                         type: number
+ *                       progressPercentage:
+ *                         type: number
+ *                       completedItemsList:
+ *                         type: array
+ *                         items:
+ *                           type: object
+ *       "401":
+ *         description: Unauthorized
+ */
 /**
  * @swagger
  * /curriculums/section:
@@ -984,5 +1194,103 @@ module.exports = router;
  *                     pagination:
  *                       $ref: '#/components/schemas/Pagination'
  */
-
+/**
+ * @swagger
+ * /curriculums/progress-tracker:
+ *   post:
+ *     summary: Track user progress on a curriculum item
+ *     description: Students can track their progress on curriculum items
+ *     tags: [Curriculum]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - curriculumId
+ *               - userId
+ *               - itemId
+ *             properties:
+ *               curriculumId:
+ *                 type: number
+ *                 description: The curriculum ID
+ *               userId:
+ *                 type: number
+ *                 description: The user ID
+ *               itemId:
+ *                 type: number
+ *                 description: The item ID being completed
+ *     responses:
+ *       "200":
+ *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Progress tracked successfully
+ *       "401":
+ *         description: Unauthorized
+ *       "404":
+ *         description: Not Found
+ *
+ *   get:
+ *     summary: Get user progress for a curriculum
+ *     description: Users can view their progress on a curriculum
+ *     tags: [Curriculum]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: curriculumId
+ *         required: true
+ *         schema:
+ *           type: number
+ *         description: The curriculum ID
+ *       - in: query
+ *         name: userId
+ *         required: false
+ *         schema:
+ *           type: number
+ *         description: The user ID (defaults to current user)
+ *     responses:
+ *       "200":
+ *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Progress fetched successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     curriculumId:
+ *                       type: number
+ *                     userId:
+ *                       type: number
+ *                     totalItems:
+ *                       type: number
+ *                     completedItems:
+ *                       type: number
+ *                     progressPercentage:
+ *                       type: number
+ *       "401":
+ *         description: Unauthorized
+ *       "404":
+ *         description: Not Found
+ */
 

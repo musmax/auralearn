@@ -14,7 +14,7 @@ const { Question } = require('./question.model');
 const { QuestionOptions } = require('./questionOptions.model');
 const { Quiz } = require('./quiz.model');
 const { QuizSetUp } = require('./quizSetUp.model');
-
+const { ProgressTracker } = require('./progressTracker.model');
 exports.association = () => {
   // User - Token
   User.hasOne(Token, { foreignKey: 'userId', as: 'userToken' });
@@ -99,3 +99,10 @@ exports.association = () => {
   User.hasMany(Question, { foreignKey: 'createdBy', as: 'userQuestions' });
   Question.belongsTo(User, { foreignKey: 'createdBy', as: 'userQuestions' });
 };
+// ProgressTracker associations
+ProgressTracker.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+ProgressTracker.belongsTo(Curriculum, { foreignKey: 'curriculumId', as: 'curriculum' });
+ProgressTracker.belongsTo(SectionItems, { foreignKey: 'itemId', as: 'item' });
+User.hasMany(ProgressTracker, { foreignKey: 'userId', as: 'progress' });
+Curriculum.hasMany(ProgressTracker, { foreignKey: 'curriculumId', as: 'progress' });
+SectionItems.hasMany(ProgressTracker, { foreignKey: 'itemId', as: 'progress' });
